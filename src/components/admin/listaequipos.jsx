@@ -17,7 +17,6 @@ import {
   ToggleButtonGroup,
   Card,
   CardContent,
-  Grid,
 } from "@mui/material";
 
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
@@ -31,6 +30,10 @@ import servicio from "../../services/servicio";
 export default function EquiposAdmin() {
   const [equipos, setEquipos] = useState([]);
   const [edicionSeleccionada, setEdicionSeleccionada] = useState("Primera");
+
+  // ==========================================
+  // TRAER EQUIPOS
+  // ==========================================
 
   const traerEquipos = async () => {
     try {
@@ -59,33 +62,29 @@ export default function EquiposAdmin() {
     [equipos]
   );
 
-  const jugadoresPrimera = useMemo(
-    () =>
-      equiposPrimera.reduce(
-        (total, equipo) => total + (equipo.jugadores?.length || 0),
-        0
-      ),
-    [equiposPrimera]
+  const equiposTercera = useMemo(
+    () => equipos.filter((e) => e.edicion === "Tercera"),
+    [equipos]
   );
 
-  const jugadoresSegunda = useMemo(
-    () =>
-      equiposSegunda.reduce(
-        (total, equipo) => total + (equipo.jugadores?.length || 0),
-        0
-      ),
-    [equiposSegunda]
-  );
-
-  // ==========================================
-  // EQUIPOS MOSTRADOS SEGÚN FILTRO
-  // ==========================================
-
-  const equiposFiltrados = useMemo(() => {
-    return equipos.filter(
-      (equipo) => equipo.edicion === edicionSeleccionada
+  const contarJugadores = (lista) =>
+    lista.reduce(
+      (total, equipo) => total + (equipo.jugadores?.length || 0),
+      0
     );
-  }, [equipos, edicionSeleccionada]);
+
+  const jugadoresPrimera = contarJugadores(equiposPrimera);
+  const jugadoresSegunda = contarJugadores(equiposSegunda);
+  const jugadoresTercera = contarJugadores(equiposTercera);
+
+  // ==========================================
+  // EQUIPOS FILTRADOS
+  // ==========================================
+
+  const equiposFiltrados = useMemo(
+    () => equipos.filter((equipo) => equipo.edicion === edicionSeleccionada),
+    [equipos, edicionSeleccionada]
+  );
 
   // ==========================================
   // CAMBIAR EDICIÓN
@@ -102,7 +101,6 @@ export default function EquiposAdmin() {
   // ==========================================
 
   const descargarExcel = () => {
-    // Usamos solamente los equipos de la edición seleccionada
     const equiposExcel = equiposFiltrados.map((e) => ({
       Equipo: e.nombre,
       Edicion: e.edicion || "-",
@@ -142,8 +140,7 @@ export default function EquiposAdmin() {
     });
 
     const blob = new Blob([excelBuffer], {
-      type:
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     });
 
     const fecha = new Date()
@@ -156,11 +153,55 @@ export default function EquiposAdmin() {
     );
   };
 
+  // ==========================================
+  // TARJETA DE EDICIÓN
+  // ==========================================
+
+  const tarjetaEdicion = (nombre, cantidadEquipos, cantidadJugadores) => (
+    <Card
+      elevation={0}
+      sx={{
+        width: "100%",
+        background: "transparent",
+      }}
+    >
+      <CardContent>
+        <Typography variant="h5" fontWeight="bold" gutterBottom>
+          {nombre}
+        </Typography>
+
+        <Box display="flex" justifyContent="center" gap={4}>
+          <Box>
+            <GroupsIcon />
+            <Typography variant="h4" fontWeight="bold">
+              {cantidadEquipos}
+            </Typography>
+            <Typography color="text.secondary">
+              Equipos
+            </Typography>
+          </Box>
+
+          <Box>
+            <PersonIcon />
+            <Typography variant="h4" fontWeight="bold">
+              {cantidadJugadores}
+            </Typography>
+            <Typography color="text.secondary">
+              Jugadores
+            </Typography>
+          </Box>
+        </Box>
+      </CardContent>
+    </Card>
+  );
+
+  // ==========================================
+  // RENDER
+  // ==========================================
+
   return (
     <Box p={3}>
-      {/* ==========================================
-          ENCABEZADO
-      ========================================== */}
+      {/* ENCABEZADO */}
 
       <Box
         display="flex"
@@ -190,9 +231,7 @@ export default function EquiposAdmin() {
         </Button>
       </Box>
 
-      {/* ==========================================
-          FILTRO DE EDICIONES
-      ========================================== */}
+      {/* FILTRO DE EDICIONES */}
 
       <ToggleButtonGroup
         value={edicionSeleccionada}
@@ -204,6 +243,7 @@ export default function EquiposAdmin() {
           display: "flex",
           gap: 2,
           "& .MuiToggleButton-root": {
+            flex: 1,
             border: "1px solid #ddd !important",
             borderRadius: "12px !important",
             py: 2,
@@ -211,122 +251,32 @@ export default function EquiposAdmin() {
           },
         }}
       >
-        {/* PRIMERA */}
-
         <ToggleButton value="Primera">
-          <Card
-            elevation={0}
-            sx={{
-              width: "100%",
-              background: "transparent",
-            }}
-          >
-            <CardContent>
-              <Typography
-                variant="h5"
-                fontWeight="bold"
-                gutterBottom
-              >
-                Primera
-              </Typography>
-
-              <Box
-                display="flex"
-                justifyContent="center"
-                gap={4}
-              >
-                <Box>
-                  <GroupsIcon />
-                  <Typography
-                    variant="h4"
-                    fontWeight="bold"
-                  >
-                    {equiposPrimera.length}
-                  </Typography>
-
-                  <Typography color="text.secondary">
-                    Equipos
-                  </Typography>
-                </Box>
-
-                <Box>
-                  <PersonIcon />
-                  <Typography
-                    variant="h4"
-                    fontWeight="bold"
-                  >
-                    {jugadoresPrimera}
-                  </Typography>
-
-                  <Typography color="text.secondary">
-                    Jugadores
-                  </Typography>
-                </Box>
-              </Box>
-            </CardContent>
-          </Card>
+          {tarjetaEdicion(
+            "Primera",
+            equiposPrimera.length,
+            jugadoresPrimera
+          )}
         </ToggleButton>
 
-        {/* SEGUNDA */}
-
         <ToggleButton value="Segunda">
-          <Card
-            elevation={0}
-            sx={{
-              width: "100%",
-              background: "transparent",
-            }}
-          >
-            <CardContent>
-              <Typography
-                variant="h5"
-                fontWeight="bold"
-                gutterBottom
-              >
-                Segunda
-              </Typography>
+          {tarjetaEdicion(
+            "Segunda",
+            equiposSegunda.length,
+            jugadoresSegunda
+          )}
+        </ToggleButton>
 
-              <Box
-                display="flex"
-                justifyContent="center"
-                gap={4}
-              >
-                <Box>
-                  <GroupsIcon />
-                  <Typography
-                    variant="h4"
-                    fontWeight="bold"
-                  >
-                    {equiposSegunda.length}
-                  </Typography>
-
-                  <Typography color="text.secondary">
-                    Equipos
-                  </Typography>
-                </Box>
-
-                <Box>
-                  <PersonIcon />
-                  <Typography
-                    variant="h4"
-                    fontWeight="bold"
-                  >
-                    {jugadoresSegunda}
-                  </Typography>
-
-                  <Typography color="text.secondary">
-                    Jugadores
-                  </Typography>
-                </Box>
-              </Box>
-            </CardContent>
-          </Card>
+        <ToggleButton value="Tercera">
+          {tarjetaEdicion(
+            "Tercera",
+            equiposTercera.length,
+            jugadoresTercera
+          )}
         </ToggleButton>
       </ToggleButtonGroup>
 
-      {/* ==========================================
-          TÍTULO DEL LISTADO
-      ========================================== */}
+      {/* TÍTULO DEL LISTADO */}
 
       <Box
         display="flex"
@@ -340,18 +290,11 @@ export default function EquiposAdmin() {
 
         <Typography color="text.secondary">
           {equiposFiltrados.length} equipos ·{" "}
-          {equiposFiltrados.reduce(
-            (total, equipo) =>
-              total + (equipo.jugadores?.length || 0),
-            0
-          )}{" "}
-          jugadores
+          {contarJugadores(equiposFiltrados)} jugadores
         </Typography>
       </Box>
 
-      {/* ==========================================
-          LISTADO DE EQUIPOS
-      ========================================== */}
+      {/* LISTADO DE EQUIPOS */}
 
       {equiposFiltrados.map((equipo) => (
         <Accordion key={equipo.id}>
@@ -365,8 +308,7 @@ export default function EquiposAdmin() {
               gap={2}
             >
               <Typography fontWeight="bold">
-                {equipo.nombre} (
-                {equipo.jugadores?.length || 0})
+                {equipo.nombre} ({equipo.jugadores?.length || 0})
               </Typography>
 
               <Typography color="text.secondary">
@@ -393,34 +335,22 @@ export default function EquiposAdmin() {
               </TableHead>
 
               <TableBody>
-                {equipo.jugadores &&
-                equipo.jugadores.length > 0 ? (
+                {equipo.jugadores && equipo.jugadores.length > 0 ? (
                   equipo.jugadores.map((jugador) => (
                     <TableRow key={jugador.id}>
-                      <TableCell>
-                        {jugador.dni || "-"}
-                      </TableCell>
+                      <TableCell>{jugador.dni || "-"}</TableCell>
 
                       <TableCell>
-                        {jugador.apellido}{" "}
-                        {jugador.nombre || "-"}
+                        {jugador.apellido} {jugador.nombre || "-"}
                       </TableCell>
 
-                      <TableCell>
-                        {jugador.telefono || "-"}
-                      </TableCell>
+                      <TableCell>{jugador.telefono || "-"}</TableCell>
 
-                      <TableCell>
-                        {jugador.direccion || "-"}
-                      </TableCell>
+                      <TableCell>{jugador.direccion || "-"}</TableCell>
 
-                      <TableCell>
-                        {jugador.edad || "-"}
-                      </TableCell>
+                      <TableCell>{jugador.edad || "-"}</TableCell>
 
-                      <TableCell>
-                        {jugador.barrio || "-"}
-                      </TableCell>
+                      <TableCell>{jugador.barrio || "-"}</TableCell>
                     </TableRow>
                   ))
                 ) : (
@@ -436,9 +366,7 @@ export default function EquiposAdmin() {
         </Accordion>
       ))}
 
-      {/* ==========================================
-          SIN EQUIPOS
-      ========================================== */}
+      {/* SIN EQUIPOS */}
 
       {equiposFiltrados.length === 0 && (
         <Paper
@@ -448,10 +376,7 @@ export default function EquiposAdmin() {
             mt: 2,
           }}
         >
-          <Typography
-            variant="h6"
-            color="text.secondary"
-          >
+          <Typography variant="h6" color="text.secondary">
             No hay equipos inscriptos en {edicionSeleccionada}
           </Typography>
         </Paper>
@@ -459,4 +384,3 @@ export default function EquiposAdmin() {
     </Box>
   );
 }
-
