@@ -165,4 +165,48 @@ const generarPlayoff = async (data) => {
 
 
 
-export default {borrarPlayoffs, guardarresultadoPlayoff, traerplayoffs, generarPlayoff, guardarClasificacion, verificarJugador, confirmarInvitacion, traerEquipos2, guardarZonasTorneo, verificarEstadoTorneo, crearTorneosolo, traerJugadores, crearTorneo,traerEquipos, enviarequipo,traerTorneos, traerTorneo, guardarPartido, traertablas}
+
+
+
+const generarFixture = async (data) => {
+  const response = await axios.post(
+    `${baseUrl}partidos-3x3/generar-fixture`,
+    data
+  );
+
+  return response.data;
+};
+
+
+const actualizarEstadoPartido = async (data) => {
+  const response = await axios.post(
+    `${baseUrl}partidos-3x3/${data.id_partido}/estado`,
+    { estado: data.estado }
+  );
+
+  return response.data;
+};
+
+
+
+const crearPartido = async (datos) => {
+  const { data } = await axios.post(
+    `${baseUrl}crearPartido`,
+    datos
+  );
+
+  return data;
+};
+
+
+const actualizarAgregadoWhatsApp = async (datos) => {
+  const { data } = await axios.post(
+    `${baseUrl}actualizarAgregadoWhatsApp`,
+    datos
+  );
+
+  return data;
+};
+
+
+export default {actualizarAgregadoWhatsApp,crearPartido, actualizarEstadoPartido, generarFixture ,borrarPlayoffs, guardarresultadoPlayoff, traerplayoffs, generarPlayoff, guardarClasificacion, verificarJugador, confirmarInvitacion, traerEquipos2, guardarZonasTorneo, verificarEstadoTorneo, crearTorneosolo, traerJugadores, crearTorneo,traerEquipos, enviarequipo,traerTorneos, traerTorneo, guardarPartido, traertablas}
