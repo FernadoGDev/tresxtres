@@ -170,6 +170,28 @@ export default function JugadoresAdmin() {
 
     saveAs(fileData, "jugadores.xlsx");
   };
+// Normalizar teléfono argentino para WhatsApp
+const obtenerTelefonoWhatsApp = (telefono) => {
+  if (!telefono) return null;
+
+  // Quitar espacios, guiones, paréntesis y cualquier carácter no numérico
+  let numero = String(telefono).replace(/\D/g, "");
+
+  // Si empieza con 0, quitarlo
+  if (numero.startsWith("0")) {
+    numero = numero.substring(1);
+  }
+
+  // Si tiene característica argentina 54, dejarlo como está
+  if (numero.startsWith("54")) {
+    return numero;
+  }
+
+  // Si no tiene código de país, agregar 54
+  return `54${numero}`;
+};  
+
+
 
   return (
     <Box p={3}>
@@ -216,7 +238,9 @@ export default function JugadoresAdmin() {
             <TableCell>
               <b>Teléfono</b>
             </TableCell>
-
+<TableCell>
+  <b>WhatsApp</b>
+</TableCell>
             <TableCell>
               <b>Dirección</b>
             </TableCell>
@@ -258,7 +282,23 @@ export default function JugadoresAdmin() {
                 <TableCell>
                   {jugador.telefono || "-"}
                 </TableCell>
-
+<TableCell>
+  {obtenerTelefonoWhatsApp(jugador.telefono) ? (
+    <Button
+      variant="contained"
+      color="success"
+      size="small"
+      component="a"
+      href={`https://wa.me/${obtenerTelefonoWhatsApp(jugador.telefono)}`}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      Enviar WhatsApp
+    </Button>
+  ) : (
+    "-"
+  )}
+</TableCell>
                 <TableCell>
                   {jugador.direccion || "-"}
                 </TableCell>
