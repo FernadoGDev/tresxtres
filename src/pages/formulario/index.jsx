@@ -9,7 +9,7 @@ const HeroSection = () => {
   return (
    <>
   
-   <Formulario/>
+   <Lleno/>
    </>
   );
 };
